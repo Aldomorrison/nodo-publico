@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Nodo Público — Licitaciones</title>
+<style>
+  :root{
+    --ink:#F4F6F8; --ink-2:#FFFFFF; --paper:#1B2430; --paper-dim:#6B7785;
+    --brass:#1E5BA8; --teal:#1F9D6B; --terra:#D97706; --line:#E2E6EB;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--ink);color:var(--paper);font-family:'Inter',system-ui,sans-serif;}
+  a{color:inherit;text-decoration:none;}
+
+  .topnav{
+    background:var(--ink-2);border-bottom:1px solid var(--line);padding:0 24px;
+    display:flex;align-items:center;gap:28px;height:60px;
+  }
+  .topnav .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--paper);}
+  .topnav .brand .sq{
+    width:30px;height:30px;border-radius:6px;background:var(--brass);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:15px;
+  }
+  .topnav .brand span{color:var(--brass);}
+  .topnav nav{display:flex;gap:22px;font-size:13.5px;color:var(--paper-dim);}
+  .topnav nav a.active{color:var(--brass);font-weight:600;}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 60px;}
+
+  .eyebrow{font-size:12.5px;letter-spacing:0.03em;color:var(--paper-dim);margin-bottom:4px;}
+  h1.titulo{font-family:Georgia,serif;font-size:26px;margin:0 0 22px;color:var(--paper);}
+
+  .counts{display:flex;gap:14px;margin-bottom:26px;flex-wrap:wrap;}
+  .count-card{flex:1;min-width:140px;border:1px solid var(--line);border-radius:8px;padding:16px 18px;
+    background:var(--ink-2);box-shadow:0 1px 2px rgba(16,24,40,0.04);}
+  .count-card b{display:block;font-size:26px;color:var(--paper);font-weight:700;}
+  .count-card span{font-size:11px;color:var(--paper-dim);letter-spacing:0.04em;text-transform:uppercase;}
+  .count-card.activa b{color:var(--brass);}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+  .toolbar input[type=text]{
+    flex:1;min-width:220px;background:var(--ink-2);border:1px solid var(--line);color:var(--paper);
+    padding:11px 14px;border-radius:6px;font-family:'Inter',sans-serif;font-size:13.5px;
+  }
+  .toolbar input[type=text]:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 3px rgba(30,91,168,0.12);}
+  .toolbar select{
+    background:var(--ink-2);border:1px solid var(--line);color:var(--paper);
+    padding:11px 12px;border-radius:6px;font-size:13px;
+  }
+  .toolbar button{
+    font-size:13px;font-weight:600;letter-spacing:0.01em;
+    padding:11px 20px;border:1px solid var(--brass);background:var(--brass);color:#fff;
+    border-radius:6px;cursor:pointer;
+  }
+  .toolbar button:hover{background:#184a8a;}
+
+  .card-tabla{background:var(--ink-2);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(16,24,40,0.04);}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    text-align:left;font-size:11px;letter-spacing:0.05em;
+    text-transform:uppercase;color:var(--paper-dim);padding:12px 16px;border-bottom:1px solid var(--line);
+    background:#FAFBFC;
+  }
+  tbody tr{border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s ease;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:#F4F8FC;}
+  tbody td{padding:14px 16px;vertical-align:top;}
+  .nombre{font-weight:600;color:var(--paper);margin-bottom:2px;}
+  .codigo{font-size:11.5px;color:var(--paper-dim);}
+  .badge{
+    font-size:10.5px;font-weight:600;letter-spacing:0.03em;padding:4px 9px;
+    border-radius:12px;display:inline-block;white-space:nowrap;
+  }
+  .badge.adjudicada{background:rgba(31,157,107,0.12);color:var(--teal);}
+  .badge.cerrada{background:rgba(107,119,133,0.12);color:var(--paper-dim);}
+  .badge.publicada{background:rgba(217,119,6,0.12);color:var(--terra);}
+  .badge.otro{background:rgba(107,119,133,0.1);color:var(--paper-dim);}
+
+  .pagina{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:22px;
+    font-size:13px;color:var(--paper-dim);}
+  .pagina button{
+    background:var(--ink-2);border:1px solid var(--line);color:var(--paper);padding:8px 16px;
+    border-radius:6px;cursor:pointer;font-size:13px;
+  }
+  .pagina button:hover:not(:disabled){border-color:var(--brass);color:var(--brass);}
+  .pagina button:disabled{opacity:0.35;cursor:default;}
+
+  .estado-vacio, .estado-carga{
+    text-align:center;padding:60px 20px;font-size:13px;color:var(--paper-dim);
+  }
+  .estado-carga .spinner{
+    width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--brass);
+    animation:spin 0.9s linear infinite;margin:0 auto 14px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* Modal de detalle */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(20,28,38,0.45);display:none;align-items:flex-start;
+    justify-content:center;padding:5vh 20px;z-index:50;overflow-y:auto;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:var(--ink-2);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;
+    padding:28px 30px;position:relative;box-shadow:0 12px 32px rgba(16,24,40,0.18);
+  }
+  .modal-close{
+    position:absolute;right:18px;top:18px;background:none;border:none;color:var(--paper-dim);
+    font-size:20px;cursor:pointer;line-height:1;
+  }
+  .modal-close:hover{color:var(--paper);}
+  .modal h2{font-family:Georgia,serif;font-size:19px;margin:0 0 4px;line-height:1.3;padding-right:30px;color:var(--paper);}
+  .modal .sub{color:var(--paper-dim);font-size:12px;margin-bottom:18px;}
+  .modal-metric{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);
+    font-size:13px;}
+  .modal-metric .v{color:var(--paper);font-weight:600;text-align:right;}
+  .modal-section-title{font-size:11px;letter-spacing:0.06em;
+    text-transform:uppercase;color:var(--brass);margin:20px 0 8px;font-weight:600;}
+  .item-row{padding:9px 0;border-bottom:1px solid #F0F2F4;font-size:13px;}
+  .item-row .prov{color:var(--teal);font-size:12px;font-weight:600;margin-top:2px;}
+  .modal a.acta{color:var(--brass);font-size:12px;font-weight:600;}
+
+  footer{font-size:11.5px;color:var(--paper-dim);
+    text-align:center;margin-top:40px;padding-top:18px;border-top:1px solid var(--line);}
+</style>
+</head>
+<body>
+
+  <div class="topnav">
+    <div class="brand"><span class="sq">N</span>nodo<span>público</span></div>
+    <nav>
+      <a class="active" href="/licitaciones.html">Licitaciones</a>
+      <a href="/nodo-publico.html">Red de relaciones</a>
+    </nav>
+  </div>
+
+  <div class="wrap">
+
+  <div class="eyebrow">CHILECOMPRA · MERCADO PÚBLICO</div>
+  <h1 class="titulo">Licitaciones del Estado, en vivo</h1>
+
+  <div class="counts" id="counts">
+    <div class="count-card"><b>—</b><span>cargando…</span></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="buscar" placeholder="Buscar por nombre de licitación…">
+    <select id="filtro-estado">
+      <option value="">Todos los estados</option>
+      <option value="Publicada">Publicada</option>
+      <option value="Cerrada">Cerrada</option>
+      <option value="Adjudicada">Adjudicada</option>
+      <option value="Desierta">Desierta</option>
+    </select>
+    <button id="btn-buscar">Buscar</button>
+  </div>
+
+  <div class="card-tabla">
+    <div id="contenido">
+      <div class="estado-carga"><div class="spinner"></div>consultando licitaciones de hoy…</div>
+    </div>
+  </div>
+
+  <div class="pagina" id="paginacion" style="display:none;">
+    <button id="pag-prev">← anterior</button>
+    <span id="pag-info">página 1</span>
+    <button id="pag-next">siguiente →</button>
+  </div>
+
+  <footer>conectado en vivo a api.mercadopublico.cl (vía servidor local) · datos del día de hoy</footer>
+  </div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+let paginaActual = 1;
+const PORPAGINA = 25;
+
+function fmt(n){ return n ? "$"+Number(n).toLocaleString("es-CL") : "—"; }
+function fechaCorta(s){ if(!s) return "—"; return new Date(s).toLocaleDateString("es-CL"); }
+
+function badgeClase(estado){
+  const e = (estado||'').toLowerCase();
+  if(e.includes('adjudicada')) return 'adjudicada';
+  if(e.includes('cerrada')) return 'cerrada';
+  if(e.includes('publicada')) return 'publicada';
+  return 'otro';
+}
+
+async function cargarLista(pagina = 1){
+  paginaActual = pagina;
+  const q = document.getElementById('buscar').value.trim();
+  const estado = document.getElementById('filtro-estado').value;
+  document.getElementById('contenido').innerHTML =
+    '<div class="estado-carga"><div class="spinner"></div>consultando licitaciones…</div>';
+  document.getElementById('paginacion').style.display = 'none';
+
+  const params = new URLSearchParams({ pagina, porPagina: PORPAGINA });
+  if (q) params.set('q', q);
+  if (estado) params.set('estado', estado);
+
+  const resp = await fetch('/api/lista?' + params.toString());
+  const data = await resp.json();
+  if (!resp.ok) {
+    document.getElementById('contenido').innerHTML =
+      `<div class="estado-vacio">Error consultando la API: ${data.error || resp.status}</div>`;
+    return;
+  }
+  renderConteos(data.conteos, data.totalDia);
+  renderTabla(data.items, data.total);
+  renderPaginacion(data.total, pagina);
+}
+
+function renderConteos(conteos, totalDia){
+  const cont = document.getElementById('counts');
+  const orden = ['Publicada','Cerrada','Adjudicada','Desierta'];
+  let html = `<div class="count-card activa"><b>${totalDia}</b><span>licitaciones hoy</span></div>`;
+  for(const estado of orden){
+    html += `<div class="count-card"><b>${conteos[estado]||0}</b><span>${estado.toLowerCase()}</span></div>`;
+  }
+  cont.innerHTML = html;
+}
+
+function renderTabla(items, total){
+  const cont = document.getElementById('contenido');
+  if(items.length === 0){
+    cont.innerHTML = '<div class="estado-vacio">No se encontraron licitaciones con esos filtros.</div>';
+    return;
+  }
+  const filas = items.map(it => `
+    <tr data-codigo="${it.codigo}">
+      <td><div class="nombre">${it.nombre}</div><div class="codigo">${it.codigo}</div></td>
+      <td><span class="badge ${badgeClase(it.estado)}">${it.estado}</span></td>
+      <td class="codigo">${fechaCorta(it.fechaCierre)}</td>
+    </tr>
+  `).join('');
+  cont.innerHTML = `
+    <table>
+      <thead><tr><th>Licitación</th><th>Estado</th><th>Cierre</th></tr></thead>
+      <tbody>${filas}</tbody>
+    </table>
+  `;
+  cont.querySelectorAll('tbody tr').forEach(tr=>{
+    tr.addEventListener('click', ()=> abrirDetalle(tr.dataset.codigo));
+  });
+}
+
+function renderPaginacion(total, pagina){
+  const totalPaginas = Math.max(Math.ceil(total / PORPAGINA), 1);
+  const pagDiv = document.getElementById('paginacion');
+  pagDiv.style.display = 'flex';
+  document.getElementById('pag-info').textContent = `página ${pagina} de ${totalPaginas} · ${total} resultados`;
+  document.getElementById('pag-prev').disabled = pagina <= 1;
+  document.getElementById('pag-next').disabled = pagina >= totalPaginas;
+}
+
+async function abrirDetalle(codigo){
+  const overlay = document.getElementById('modal-overlay');
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = '<div class="estado-carga"><div class="spinner"></div>cargando detalle…</div>';
+  overlay.classList.add('show');
+
+  const resp = await fetch('/api/detalle?codigo=' + encodeURIComponent(codigo));
+  const d = await resp.json();
+  if(!resp.ok){
+    modal.innerHTML = `<button class="modal-close" id="modal-close">✕</button><div class="estado-vacio">Error: ${d.error}</div>`;
+    document.getElementById('modal-close').addEventListener('click', cerrarModal);
+    return;
+  }
+
+  const itemsHtml = d.items.map(it => `
+    <div class="item-row">
+      <div>${it.nombreProducto || it.categoria || 'Ítem'}</div>
+      ${it.adjudicacion
+        ? `<div class="prov">→ ${it.adjudicacion.proveedor} · ${fmt(it.adjudicacion.montoUnitario * (it.adjudicacion.cantidad||1))}</div>`
+        : `<div class="codigo">sin adjudicar</div>`}
+    </div>
+  `).join('') || '<div class="codigo">Sin ítems registrados.</div>';
+
+  modal.innerHTML = `
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="eyebrow" style="color:var(--brass);font-size:10px;margin-bottom:8px;">${d.estado || ''}</div>
+    <h2>${d.nombre}</h2>
+    <div class="sub">${d.codigo}</div>
+    <div class="modal-metric"><span>Organismo</span><span class="v">${d.organismo || '—'}</span></div>
+    <div class="modal-metric"><span>Región</span><span class="v">${d.region || '—'}</span></div>
+    <div class="modal-metric"><span>Monto estimado</span><span class="v">${fmt(d.montoEstimado)}</span></div>
+    <div class="modal-metric"><span>Fecha de cierre</span><span class="v">${fechaCorta(d.fechaCierre)}</span></div>
+    ${d.numeroOferentes ? `<div class="modal-metric"><span>N° de oferentes</span><span class="v">${d.numeroOferentes}</span></div>` : ''}
+    ${d.urlActa ? `<div style="margin-top:10px;"><a class="acta" href="${d.urlActa}" target="_blank">ver acta de adjudicación →</a></div>` : ''}
+    <div class="modal-section-title">Ítems</div>
+    ${itemsHtml}
+  `;
+  document.getElementById('modal-close').addEventListener('click', cerrarModal);
+}
+
+function cerrarModal(){
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+document.getElementById('modal-overlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'modal-overlay') cerrarModal();
+});
+
+document.getElementById('btn-buscar').addEventListener('click', ()=> cargarLista(1));
+document.getElementById('buscar').addEventListener('keydown', (e)=>{ if(e.key==='Enter') cargarLista(1); });
+document.getElementById('filtro-estado').addEventListener('change', ()=> cargarLista(1));
+document.getElementById('pag-prev').addEventListener('click', ()=> cargarLista(paginaActual-1));
+document.getElementById('pag-next').addEventListener('click', ()=> cargarLista(paginaActual+1));
+
+cargarLista(1);
+</script>
+</body>
+</html>

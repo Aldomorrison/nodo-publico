@@ -1,0 +1,4 @@
+node_modules/
+.env
+*.log
+git config --global user.name "Aldo Ojeda"

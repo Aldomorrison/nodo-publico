@@ -1,0 +1,15 @@
+{
+  "name": "nodo-publico",
+  "version": "1.0.0",
+  "description": "Visualizador de compras públicas como grafo, con datos en vivo de api.mercadopublico.cl",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "node-fetch": "^2.7.0"
+  }
+}
